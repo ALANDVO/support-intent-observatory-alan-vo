@@ -175,7 +175,7 @@ const ThresholdOptimization: React.FC = () => {
                     max="1"
                     step="0.05"
                     value={params.target_auto_routed_rate ?? ""}
-                    onChange={(e) => setParams({ ...params, target_auto_routed_rate: e.target.value ? parseFloat(e.target.value) : null })}
+                    onChange={(e) => setParams({ ...params, target_auto_routed_rate: e.target.value === "" ? null : parseFloat(e.target.value) })}
                     className="flex-1 bg-slate-800 border border-slate-600 rounded px-2 py-1 text-sm text-slate-100 focus:ring-1 focus:ring-indigo-500"
                     placeholder="Optional"
                     disabled={isLoading}

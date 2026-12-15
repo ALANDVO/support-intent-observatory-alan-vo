@@ -85,4 +85,39 @@ describe("ThresholdOptimization Component", () => {
     // Wait for the input to have an empty value attribute
     await waitFor(() => expect(rateInput).toHaveAttribute("value", ""));
   });
+
+  it("types '0' correctly sets target auto-route rate and clear resets it", async () => {
+    vi.spyOn(api, "listModels").mockResolvedValueOnce([
+      { id: "model-1", name: "Test Model", version: 1, status: "ready", accuracy: 0.85, is_active: true, hyperparameters: {}, dataset_id: "ds-1", created_at: "2024-01-01T00:00:00Z" },
+    ]);
+    vi.spyOn(api, "optimizeThresholds").mockResolvedValueOnce({
+      optimal_confidence_threshold: 0.725,
+      optimal_margin_threshold: 0.15,
+      expected_auto_routed_rate: 0.68,
+      expected_auto_routed_accuracy: 0.91,
+      expected_review_queue_rate: 0.32,
+      threshold_curve: [],
+    });
+
+    render(<ThresholdOptimization />);
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /Optimize Thresholds/i })).toBeInTheDocument();
+    });
+
+    // Enter "0" as the target auto-route rate
+    const rateInput = screen.getByRole("textbox", { name: /Target Auto-Route Rate/i });
+    fireEvent.change(rateInput, { target: { value: "0" } });
+
+    // The input value attribute should be "0"
+    await waitFor(() => expect(rateInput).toHaveAttribute("value", "0"));
+
+    // Clicking Clear should reset it to empty state
+    const clearButton = screen.getByRole("button", { name: /Clear/ });
+    expect(clearButton).toBeInTheDocument();
+    fireEvent.click(clearButton);
+
+    // After Clear, input value attribute should be empty
+    await waitFor(() => expect(rateInput).toHaveAttribute("value", ""));
+  });
 });
